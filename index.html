@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Миссия Невыполнима: Ооба</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, #2c3e50 0%, #000000 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            color: white;
+        }
+
+        h1 {
+            text-shadow: 0 0 15px #2ed573;
+            font-size: 2.5rem;
+            text-align: center;
+            padding: 20px;
+            z-index: 5;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            transition: transform 0.1s ease;
+        }
+
+        #noBtn {
+            background-color: #ff4757;
+            color: white;
+            position: relative;
+            margin-right: 150px; /* Отделяем от центра */
+        }
+
+        #yesBtn {
+            background-color: #2ed573;
+            color: white;
+            position: absolute;
+            z-index: 1000;
+            /* Плавное движение, чтобы глаз видел, как она убегает */
+            transition: left 0.1s ease-out, top 0.1s ease-out; 
+        }
+
+        .emoji-fly {
+            position: absolute;
+            font-size: 30px;
+            animation: floatUp 3s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-600px) scale(2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="question">Сен мени жакшы көрөсүңбү? ❤️</h1>
+
+    <div class="container" id="mainArea">
+        <button id="noBtn">Жок</button>
+        <button id="yesBtn">Ооба</button>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const question = document.getElementById('question');
+        const area = document.getElementById('mainArea');
+
+        let noClickCount = 0;
+        const noMessages = ["Жок", "Эмнеге? 🤔", "Ката бастың! ❌", "Таарындым! 😤"];
+
+        // Ультра-логика убегания
+        function runAway(e) {
+            // Получаем координаты курсора или касания
+            const mouseX = e.clientX || e.touches[0].clientX;
+            const mouseY = e.clientY || e.touches[0].clientY;
+
+            // Получаем центр кнопки
+            const btnRect = yesBtn.getBoundingClientRect();
+            const btnCenterX = btnRect.left + btnRect.width / 2;
+            const btnCenterY = btnRect.top + btnRect.height / 2;
+
+            // Расстояние между курсором и кнопкой
+            const distance = Math.hypot(mouseX - btnCenterX, mouseY - btnCenterY);
+
+            // Если курсор ближе чем на 150 пикселей — бежим!
+            if (distance < 150) {
+                const angle = Math.atan2(btnCenterY - mouseY, btnCenterX - mouseX);
+                
+                // Вычисляем новую позицию (отлетаем на 200 пикселей)
+                let newX = btnRect.left + Math.cos(angle) * 200;
+                let newY = btnRect.top + Math.sin(angle) * 200;
+
+                // Проверка границ экрана, чтобы не убежала совсем
+                const padding = 50;
+                if (newX < padding) newX = window.innerWidth - padding - btnRect.width;
+                if (newX > window.innerWidth - padding - btnRect.width) newX = padding;
+                if (newY < padding) newY = window.innerHeight - padding - btnRect.height;
+                if (newY > window.innerHeight - padding - btnRect.height) newY = padding;
+
+                yesBtn.style.left = `${newX}px`;
+                yesBtn.style.top = `${newY}px`;
+            }
+        }
+
+        // Следим за движением мыши по всей области
+        document.addEventListener('mousemove', runAway);
+        document.addEventListener('touchmove', runAway);
+
+        // Логика для кнопки "Жок"
+        noBtn.addEventListener('click', () => {
+            noClickCount++;
+            if (noClickCount < noMessages.length) {
+                noBtn.innerText = noMessages[noClickCount];
+                noBtn.style.transform = `scale(${1 - noClickCount * 0.2})`;
+            } else {
+                noBtn.style.display = 'none';
+                question.innerText = "Эми кайда качасың? 😂";
+                spawnEmojis();
+            }
+        });
+
+        function spawnEmojis() {
+            for (let i = 0; i < 40; i++) {
+                const emoji = document.createElement('span');
+                emoji.classList.add('emoji-fly');
+                emoji.innerText = ['😂', '❤️', '🔥', '✨'][Math.floor(Math.random() * 4)];
+                emoji.style.left = Math.random() * window.innerWidth + 'px';
+                emoji.style.top = Math.random() * window.innerHeight + 'px';
+                document.body.appendChild(emoji);
+                setTimeout(() => emoji.remove(), 3000);
+            }
+        }
+
+        // Если человек все же поймает (например, зажмет кнопку TAB)
+        yesBtn.addEventListener('click', () => {
+            alert('КАНТИП?! Сен накта хакерсиң! ❤️ Но мен баары бир сени жакшы көрөм!');
+        });
+    </script>
+</body>
+</html>
